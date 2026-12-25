@@ -66,11 +66,11 @@ const body='<circle cx="100" cy="30" r="13"/><path d="M62 52Q100 40 138 52L118 9
 const arm=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
 const POSE={'شنبه':arm('M66 58L32 62L48 28M134 58L168 62L152 28'),'یکشنبه':arm('M66 58L44 34L88 22M134 58L156 34L112 22'),'چهارشنبه':arm('M66 58L42 92L96 82M134 58L152 90L100 84'),'پنجشنبه':arm('M66 58L40 60L12 48M134 58L170 66L150 34')};
 const P=s=>s.split(' ').map(x=>{const[k,a]=x.split(':');return[k,...a.split('x').map(Number)]});
-const top='le:4x10 lc:4x10 ip:3x8 pf:3x8 lw:3x8 rw:3x8 sp:3x10 ';
-const D={'شنبه':[P(top+'lr:4x10 bc:4x8 tp:4x8'),''],
+const base='le:4x10 lc:4x10 ip:3x8 pf:3x8 lw:3x8 rw:3x8 sp:3x10 ';
+const D={'شنبه':[P(base+'lr:4x10 bc:4x8 tp:4x8'),''],
 'یکشنبه':[P('sq:4x8 lp:4x8 bp:3x8 dp:4x8 ls:3x8 po:3x8 db:3x8 rf:4x8 pc:3x8 rp:3x8'),''],
 'چهارشنبه':[P('lu:4x8 cf:3x15 ib:3x8 fp:3x8 os:4x8 lr:3x8 fs:3x8 bc:4x8 rv:4x8'),''],
-'پنجشنبه':[P(top+'rf:4x8 hc:4x8 tp:4x8'),'']};
+'پنجشنبه':[P(base+'rf:4x8 hc:4x8 tp:4x8'),'']};
 const $=id=>document.getElementById(id);
 let S={log:{},bw:{},meals:{}};
 try{Object.assign(S,JSON.parse(localStorage.gym||'{}'))}catch(e){}

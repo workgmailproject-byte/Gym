@@ -2,7 +2,8 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1220"><link rel="manifest" href="manifest.json">
-<title>باشگاه من</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lalezar&family=Vazirmatn:wght@400;700&display=swap">
+<title>R.Z GYM</title>
 <style>
 :root{--bg:#0d1220;--c:#171f33;--g:#e4b550;--r:#b5283a;--t:#f3efe4;--m:#9aa3b8}
 *{box-sizing:border-box}
@@ -23,11 +24,29 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);padd
 nav button{flex:1}
 #hero{display:block;color:var(--g);width:150px;margin:auto;background:radial-gradient(ellipse at top,#3a3020,transparent 70%)}
 #tm{position:fixed;bottom:64px;left:8px;right:8px;background:var(--r);border-radius:6px;padding:8px;display:none;justify-content:space-between;align-items:center}
+body{background:radial-gradient(circle at 50% 0,#2a2414,#090b12 420px) no-repeat #090b12}
+h1,h3{font-family:'Bebas Neue',Lalezar,sans-serif;font-weight:400;letter-spacing:1px}h1{font-size:40px}h3{font-size:22px}
+.c{background:linear-gradient(145deg,#1b2233,#121726);border:1px solid #3a3320;border-right:3px solid var(--g);border-radius:14px}
+button,input,select,.b{border-radius:10px;border-color:#6d5a2b}select{font:inherit;background:#121726;color:var(--t);padding:6px}
+.on{background:linear-gradient(135deg,#f6d27a,#b98a2c);color:#111}
+#hero{width:200px}
+nav{background:#10141f;border-top:1px solid #6d5a2b;gap:2px;padding:6px 4px}
+nav button{border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;font:15px/1.2 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--m)}
+nav button.on{background:none;color:var(--g)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tm{bottom:76px;font:34px 'Bebas Neue',sans-serif}#tm button{font:15px Vazirmatn}
+.big{width:100%;padding:14px;font-size:18px;margin-top:8px}
+.dots{display:flex;gap:4px;margin:8px 0}.dots i{flex:1;height:7px;border-radius:4px;background:#2b3247}.dots i.f{background:var(--g)}.dots i.cur{outline:2px solid #fff}
+header{position:relative}#mb{position:absolute;right:0;top:18px;font-size:22px}
+#ov{display:none;position:fixed;inset:0;background:#000a;z-index:8}
+nav{top:0;bottom:0;right:0;left:auto;width:230px;flex-direction:column;justify-content:flex-start;padding:24px 10px;z-index:9;border:0;border-left:1px solid #6d5a2b;transform:translateX(105%);transition:.25s}
+nav.open{transform:none}nav button{flex:0;flex-direction:row;direction:ltr;gap:14px;padding:12px;font-size:22px}
+body{padding-bottom:110px}#tm{bottom:10px}
 </style></head><body>
-<header><h1>باشگاه من</h1><small id="hero"></small></header>
+<header><button id="mb" onclick="drawer(1)">☰</button><h1 dir="ltr">R.Z GYM</h1><small id="hero"></small></header>
 <main id="v"></main>
 <div id="tm"><b id="tv"></b><span><button onclick="adj(-30)">−۳۰</button> <button onclick="adj(30)">+۳۰</button> <button onclick="stop()">رد کن</button></span></div>
-<nav id="nv"></nav>
+<div id="ov" onclick="drawer(0)"></div><nav id="nv"></nav>
 <script>
 // key: [name, english, u/l, compound, cue]
 const E={
@@ -60,7 +79,8 @@ os:['زیربغل تک‌دست سیمکش','single arm lat pulldown','u',0,'آ�
 rv:['پشت بازو مچ برعکس','reverse grip pushdown','u',0,'کف دست رو به بالا؛ وزنه سبک‌تر.'],
 hc:['جلو بازو چکشی','hammer curl','u',0,'کف دست‌ها رو به هم؛ آرنج ثابت.']};
 const C={"sq": "۱) میله روی بالای کمر، دست‌ها بازتر از شانه. ۲) پاها کمی بازتر از شانه. ۳) باسن عقب، کمر صاف، سینه بالا؛ تا جایی که فرمت حفظ می‌شود. ۴) با فشار کف پا بلند شو.", "lp": "۱) کمر و دنبالچه کاملاً به پشتی. ۲) شروع با زانوی حدود ۹۰ درجه، شکم سفت. ۳) با بازدم فشار بده، پاشنه‌ها چسبیده. ۴) زانو را قفل نکن و باسن بلند نشود.", "lu": "۱) پاها به عرض لگن. ۲) کمر صاف، یک قدم جلو. ۳) زانوی عقب را به سمت زمین ببر، تا حد راحت. ۴) با پای جلو فشار بده و برگرد.", "lw": "۱) ران زیر پد محکم. ۲) اول کتف را پایین و عقب بده. ۳) حداکثر ۳۰ درجه عقب، میله تا بالا یا وسط سینه. ۴) وقتی آرنج خواست عقب برود بس است؛ آرام برگرد.", "ls": "۱) ران زیر پد محکم. ۲) کتف پایین و عقب. ۳) میله تا بالای سینه، بدون خم شدن بیشتر به عقب. ۴) آرام برگرد.", "rw": "۱) زانو کمی خم، کمر صاف. ۲) سینه بالا، آرنج‌ها نزدیک دنده عقب بروند تا دسته به شکم برسد. ۳) یک ثانیه مکث. ۴) آرام دست را باز کن.", "fp": "۱) کف پا زمین، سر و کتف و باسن روی نیمکت. ۲) کتف پایین و عقب. ۳) با دم دمبل‌ها را تا وسط سینه بیاور، بدون ضربه. ۴) با بازدم بالا ببر. مراقب بگیر.", "lr": "۱) دمبل کنار ران، آرنج کمی خم. ۲) شکم سفت، کتف عقب، سر هم‌راستای ستون فقرات. ۳) تا ارتفاع شانه بالا ببر و نزدیک شانه لبه جلوی دمبل را کمی رو به بالا بچرخان. ۴) آرام پایین بیاور."},A={"sq": "11/back-squat/", "lp": "154/seated-leg-press/", "lu": "363/lunge/", "lw": "158/seated-lat-pulldown/", "ls": "158/seated-lat-pulldown/", "rw": "48/seated-row/", "fp": "19/chest-press/", "lr": "26/lateral-raise/", "le": "183/seated-leg-extension/", "cf": "294/calf-raise/", "ip": "25/incline-chest-press/", "ib": "25/incline-chest-press/", "bc": "70/bicep-curl/", "tp": "3/triceps-pressdown/", "rp": "3/triceps-pressdown/", "bp": "5/chest-press/", "rf": "34/incline-reverse-fly/", "hc": "10/hammer-curl/"};for(const k in C)E[k][4]=C[k];
-const src=k=>(C[k]?'<small>خلاصه‌شده از ACE. </small>':'<small>نکته عمومی؛ هنوز با متن ACE تطبیق نشده. </small>')+(A[k]?`<a href="https://www.acefitness.org/resources/everyone/exercise-library/${A[k]}">صفحه ACE</a>`:'');
+const C2={"ip": "۱) روی نیمکت شیب‌دار ۴۵ تا ۶۰ درجه دراز بکش، پاها محکم روی زمین. ۲) کتف‌ها پایین و عقب؛ سر، شانه و باسن روی نیمکت. ۳) دمبل‌ها را با هم تا بالای چشم‌ها یا کمی بالاتر پرس کن، آرنج باز.", "hc": "۱) دمبل‌ها کنار ران، کف دست‌ها رو به بدن، پاها یکی جلو، شکم سفت و کتف پایین و عقب. ۲) با بازدم آرنج را خم کن تا دمبل نزدیک جلوی شانه برسد. ۳) تنه صاف، آرنج جلو نرود، مچ خنثی و شانه بالا نرود.", "pc": "(دستگاه) ۱) بازو روی پد شیب‌دار، وسط آرنج هم‌راستای محور دستگاه. ۲) شکم سفت، کتف پایین و عقب؛ آرنج باز ولی قفل نه. ۳) با بازدم میله را به سمت سینه خم کن؛ تنه حرکت نکند.", "ib": "۱) روی نیمکت شیب‌دار ۴۵ تا ۶۰ درجه دراز بکش، پاها محکم روی زمین. ۲) کتف‌ها پایین و عقب؛ سر، شانه و باسن روی نیمکت. ۳) دمبل‌ها را با هم تا بالای چشم‌ها یا کمی بالاتر پرس کن، آرنج باز."};Object.assign(C,C2);Object.assign(A,{pc:"184/seated-biceps-curl/"});for(const k in E)if(k[0]!="x")E[k][4]=C[k]||"";
+const src=k=>(C[k]?'<small>خلاصه‌شده از ACE. </small>':'<small>متن ACE این حرکت در اپ نیست. </small>')+(A[k]?`<a href="https://www.acefitness.org/resources/everyone/exercise-library/${A[k]}">صفحه ACE</a>`:'');
 // original faceless silhouettes of classic stage poses
 const body='<circle cx="100" cy="30" r="13"/><path d="M62 52Q100 40 138 52L118 92L113 112H87L82 92Z"/><path d="M87 112H113L124 140L118 182H104L103 145L100 130L97 145L96 182H82L76 140Z"/>';
 const arm=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -76,24 +96,62 @@ let S={log:{},bw:{},meals:{}};
 try{Object.assign(S,JSON.parse(localStorage.gym||'{}'))}catch(e){}
 const save=()=>{try{localStorage.gym=JSON.stringify(S)}catch(e){alert('ذخیره نشد؛ حافظه را بررسی کن')}};
 const today=new Date().toLocaleDateString('en-CA');
-let tab='تمرین',day={6:'شنبه',0:'یکشنبه',3:'چهارشنبه',4:'پنجشنبه'}[new Date().getDay()]||'شنبه';
+const WK=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+S.plans??=[{name:'برنامه مربی',days:Object.fromEntries(Object.entries(D).map(([d,v])=>[d,v[0]]))}];S.act??=0;S.ex??={};
+Object.assign(E,S.ex);
+let tab='Today',day,idx=0,ed='شنبه';
+const plan=()=>S.plans[S.act],days=()=>WK.filter(d=>plan().days[d]?.length);
+function pick(){const t=WK[(new Date().getDay()+1)%7];day=days().includes(t)?t:days()[0];idx=0}
+pick();
 const btns=(a,cur,f)=>'<div class="row">'+a.map(x=>`<button class="${x==cur?'on':''}" onclick="${f}('${x}')">${x}</button>`).join('')+'</div>';
-const setDay=d=>{day=d;draw()},go=t=>{tab=t;draw()};
+const setDay=d=>{day=d;idx=0;draw()},go=t=>{tab=t;drawer(0);draw();scrollTo(0,0)};
 const last=k=>Object.keys(S.log).filter(d=>d<today&&S.log[d][k]?.some(s=>s?.[2])).sort().pop();
 
 function train(){
-const[list]=D[day];$('hero').innerHTML=`<svg viewBox="0 0 200 190" fill="currentColor">${body}${POSE[day]}<path d="M40 186H160" stroke="#b5283a" stroke-width="5"/></svg>`;
-const L=S.log[today]||{};let done=0,all=0;
-const cards=list.map(([k,n,r])=>{
- const d=last(k),p=d?S.log[d][k]:[],up=d&&p.length>=n&&p.slice(0,n).every(s=>s?.[2]&&s[1]>=r);
- let rows='';for(let i=0;i<n;i++){const s=L[k]?.[i]||[p[i]?.[0]??'',p[i]?.[1]??r,0];all++;done+=s[2];
-  rows+=`<div class="row">ست ${i+1}<input type="number" placeholder="کیلو" value="${s[0]}" onchange="put('${k}',${i},0,this.value)"><input type="number" value="${s[1]}" onchange="put('${k}',${i},1,this.value)"><button class="${s[2]?'on':''}" onclick="tick('${k}',${i},${r})">✓</button></div>`}
- return`<div class="c"><h3>${E[k][0]} <small>${n}×${r}</small></h3><small>${d?'قبلی: '+p.filter(s=>s).map(s=>(s[0]||0)+'×'+s[1]).join(' ، '):'اولین ثبت'}</small>${up?'<div style="color:var(--g)">همه کامل بود؛ اگر فرمت درست بود کمی وزنه اضافه کن.</div>':''}${rows}<button onclick="q='${E[k][0]}';go('آموزش')">آموزش</button></div>`}).join('');
-return btns(Object.keys(D),day,'setDay')+`<p>۵ تا ۱۰ دقیقه گرم کن. پیشرفت امروز: ${done} از ${all} ست</p><progress class="full" max="${all}" value="${done}"></progress>`+cards}
+if(!days().includes(day))pick();
+if(!day){$('hero').innerHTML='';return'<div class="c">این برنامه حرکتی ندارد. از Plans اضافه کن.</div>'}
+$('hero').innerHTML=poster(WK.indexOf(day));
+const list=plan().days[day],L=S.log[today]||{};idx=Math.min(idx,list.length-1);
+const full=([k,n])=>Array.from({length:n},(_,i)=>L[k]?.[i]?.[2]).every(Boolean);
+const[k,n,r]=list[idx],d=last(k),p=d?S.log[d][k]:[],up=d&&p.length>=n&&p.slice(0,n).every(s=>s?.[2]&&s[1]>=r);
+let rows='';for(let i=0;i<n;i++){const s=L[k]?.[i]||[p[i]?.[0]??'',p[i]?.[1]??r,0];
+rows+=`<div class="row">ست ${i+1}<input type="number" placeholder="کیلو" value="${s[0]}" onchange="put('${k}',${i},0,this.value)"><input type="number" value="${s[1]}" onchange="put('${k}',${i},1,this.value)"><button class="${s[2]?'on':''}" onclick="tick('${k}',${i},${r})">✓</button></div>`}
+return btns(days(),day,'setDay')+`<div class="dots">${list.map((x,i)=>`<i class="${full(x)?'f':''} ${i==idx?'cur':''}" onclick="step(${i})"></i>`).join('')}</div>
+<small>حرکت ${idx+1} از ${list.length}${idx?'':' · اول ۵ تا ۱۰ دقیقه گرم کن'}</small>
+<div class="c"><h3>${E[k][0]} <small>${n}×${r}</small></h3><small>${d?'قبلی: '+p.filter(s=>s).map(s=>(s[0]||0)+'×'+s[1]).join(' ، '):'اولین ثبت'}</small>${up?'<div style="color:var(--g)">همه کامل بود؛ اگر فرم درست بود کمی وزنه اضافه کن.</div>':''}${rows}<button onclick="help('${k}')">آموزش حرکت</button></div>
+<div class="row"><button onclick="step(${idx-1})" ${idx?'':'disabled'}>قبلی</button><button class="on" style="flex:1;padding:12px" onclick="step(${idx+1})" ${idx<list.length-1?'':'disabled'}>حرکت بعدی</button></div>`}
+const step=i=>{idx=i;draw();scrollTo(0,0)},help=k=>{q=E[k][0];go('Learn')};
+
+const clean=s=>(s||'').replace(/[<>"'`&\\]/g,'').trim();
+function plans(){$('hero').innerHTML='';const P_=plan(),list=P_.days[ed]||[];
+return`<div class="c"><h3>PROGRAMS</h3><select class="full" onchange="S.act=+this.value;save();pick();draw()">${S.plans.map((p,i)=>`<option value="${i}" ${i==S.act?'selected':''}>${p.name}</option>`).join('')}</select>
+<div class="row"><button onclick="newPlan(0)">برنامه خالی</button><button onclick="newPlan(1)">کپی همین</button><button onclick="delPlan()">حذف</button></div>
+<div class="row">نام<input value="${P_.name}" onchange="plan().name=clean(this.value)||plan().name;save();draw()"></div></div>
+${btns(WK,ed,'setEd')}
+${list.map(([k,n,r],i)=>`<div class="c"><h3>${E[k][0]}</h3><div class="row">ست<input type="number" value="${n}" onchange="chg(${i},1,this.value)">تکرار<input type="number" value="${r}" onchange="chg(${i},2,this.value)"></div><div class="row"><button onclick="move(${i})">▲</button><button onclick="rm(${i})">حذف</button></div></div>`).join('')||'<p class="m">روز استراحت</p>'}
+<div class="c"><h3>ADD EXERCISE</h3><select id="ak" class="full">${Object.keys(E).map(k=>`<option value="${k}">${E[k][0]}</option>`).join('')}</select><button class="big on" onclick="add($('ak').value)">اضافه به ${ed}</button>
+<div class="row"><input id="nx" placeholder="حرکت جدید"><select id="ng"><option value="u">بالاتنه</option><option value="l">پایین‌تنه</option></select><button onclick="custom()">ساخت</button></div></div>`}
+const setEd=d=>{ed=d;draw()},keep=()=>{save();idx=0;draw()},L_=()=>plan().days[ed]??=[];
+function newPlan(c){S.plans.push({name:'برنامه '+(S.plans.length+1),days:c?JSON.parse(JSON.stringify(plan().days)):{}});S.act=S.plans.length-1;pick();keep()}
+function delPlan(){if(S.plans.length>1&&confirm('این برنامه حذف شود؟')){S.plans.splice(S.act,1);S.act=0;pick();keep()}}
+function add(k){L_().push([k,3,10]);keep()}
+function chg(i,j,v){L_()[i][j]=Math.min(j==1?10:100,Math.max(1,Math.round(+v)||1));keep()}
+function rm(i){L_().splice(i,1);keep()}
+function move(i){if(i){const a=L_();[a[i-1],a[i]]=[a[i],a[i-1]];keep()}}
+function custom(){const n=clean($('nx').value);if(!n)return;const k='x'+Date.now();E[k]=S.ex[k]=[n,n,$('ng').value,0,''];add(k)}
+
+// faceless stage-pose art: one half drawn, then mirrored
+const HALF='M100 46H108Q110 55 121 57L136 62Q128 96 116 112Q112 122 117 134Q138 160 126 196Q123 205 122 212Q133 228 124 250L122 266L134 275H113L111 248Q106 228 110 214Q102 186 101 152L100 150Z';
+const ARMS=['M126 60Q143 50 150 61Q161 48 172 60Q168 46 158 37Q150 29 155 21Q165 13 172 24Q171 31 168 34Q185 52 188 70Q186 86 170 84Q150 92 132 86Z',
+'M126 60Q154 56 160 80Q178 96 172 112Q158 132 124 136L121 124Q144 114 153 105Q142 94 134 90Z',
+'M126 60Q150 50 164 30Q175 14 183 30Q186 56 156 82Q142 92 132 84ZM183 30Q176 6 112 26L112 38Q146 30 164 42Z'];
+const CUT='M101 62Q100 82 115 82Q128 80 135 68M100 86V140M102 96H112M102 108H111M102 120H110M128 63Q138 70 137 82M113 158Q126 182 116 208M112 214Q118 218 122 213';
+function poster(i){const a=ARMS[i%3],half=`<path fill="url(#au)" d="${HALF}"/><path fill="url(#au)" d="${a}"/><path fill="none" stroke="#4a3108" stroke-width="1.6" stroke-linecap="round" d="${CUT}"/>`;
+return`<svg viewBox="0 0 200 290"><defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe6a3"/><stop offset=".5" stop-color="#d8a63e"/><stop offset="1" stop-color="#6e4c12"/></linearGradient></defs><ellipse cx="100" cy="279" rx="74" ry="9" fill="#b5283a" opacity=".6"/><ellipse cx="100" cy="30" rx="12" ry="15" fill="url(#au)"/>${half}<g transform="matrix(-1 0 0 1 200 0)">${half}</g></svg>`}
 
 function cell(k,i,r){const L=S.log[today]??={},p=S.log[last(k)]?.[k]||[];
 L[k]??=[];return L[k][i]??=[p[i]?.[0]??'',p[i]?.[1]??r,0]}
-function put(k,i,j,v){const r=D[day][0].find(x=>x[0]==k)[2];cell(k,i,r)[j]=+v;save()}
+function put(k,i,j,v){const r=plan().days[day].find(x=>x[0]==k)[2];cell(k,i,r)[j]=+v;save()}
 function tick(k,i,r){const s=cell(k,i,r);s[2]=s[2]?0:1;save();if(s[2])start(E[k][3]?150:90);draw()}
 
 let end=0,iv;
@@ -116,10 +174,20 @@ return`<div class="c"><h3>${n} جلسه تمرین ثبت شده</h3></div><div 
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='gym-backup.json';a.click()}
 async function restore(f){try{const x=JSON.parse(await f.text());if(!x.log)throw 0;S=x;save();draw()}catch(e){alert('فایل معتبر نیست')}}
 
-const M=[['صبحانه','غذای خانه + تخم‌مرغ یا پنیر یا شیر'],['ناهار','غذای خانه؛ برنج یا نان کافی + حبوبات، مرغ یا گوشت اگر بود'],['قبل باشگاه','سیب‌زمینی + پنیر'],['بعد باشگاه','سیب‌زمینی + تخم‌مرغ'],['شام','عدسی، لوبیا، سویا یا غذای خانه + ماست']];
-function food(){const c=S.meals[today]||[];
-return`<p>هدف پروتئین روزانه حدود ۱۰۰ تا ۱۴۰ گرم. هر تخم‌مرغ حدود ۶ گرم دارد.</p>`+M.map((m,i)=>`<div class="c"><h3>${m[0]}</h3>${m[1]}<div class="row"><button class="${c[i]?'on':''}" onclick="meal(${i})">${c[i]?'خوردم ✓':'تیک بزن'}</button></div></div>`).join('')}
-function meal(i){const c=S.meals[today]??=[];c[i]=!c[i];save();draw()}
+// kcal, protein, carbs, fat per 100 g (approximate)
+const FD={'برنج پخته':[130,2.7,28,.3],'نان لواش':[275,9,56,1.2],'نان سنگک':[260,9,52,1.5],'سیب‌زمینی پخته':[87,2,20,.1],'تخم‌مرغ (هر عدد ≈۵۰ گرم)':[143,13,1,10],'پنیر سفید':[260,14,4,21],'شیر':[60,3.2,4.8,3.3],'ماست':[61,3.5,4.7,3.3],'سینه مرغ پخته':[165,31,0,3.6],'گوشت چرخ‌کرده پخته':[250,26,0,15],'تن ماهی':[190,27,0,9],'عدس پخته':[116,9,20,.4],'لوبیا پخته':[127,8.7,23,.5],'نخود پخته':[164,8.9,27,2.6],'سویا خشک':[330,50,33,1],'جو دوسر':[389,17,66,7],'ماکارونی پخته':[158,6,31,.9],'موز':[89,1.1,23,.3],'خرما':[282,2.5,75,.4],'گردو':[654,15,14,65],'بادام‌زمینی':[567,26,16,49],'روغن':[884,0,0,100]};
+S.food??={};S.myf??={};
+function food(){const all={...FD,...S.myf},L=S.food[today]||[],T=[0,1,2,3].map(i=>Math.round(L.reduce((s,x)=>s+x[2][i]*x[1]/100,0)));
+return`<div class="c"><h3>TODAY</h3><div>کالری: <b>${T[0]}</b> · پروتئین: <b>${T[1]}</b> گرم (هدف ۱۰۰ تا ۱۴۰)<br>کربوهیدرات: <b>${T[2]}</b> گرم · چربی: <b>${T[3]}</b> گرم</div><small>مقادیر تقریبی‌اند.</small></div>
+<div class="c"><h3>ADD MEAL</h3><select id="ml" class="full">${MN.map(m=>`<option>${m}</option>`).join('')}</select><div class="row"><select id="fn" class="full">${Object.keys(all).map(n=>`<option>${n}</option>`).join('')}</select><input id="fg" type="number" placeholder="گرم"><button class="on" onclick="eat()">ثبت</button></div></div>
+${L.map((x,i)=>`<div class="c">${x[3]} · ${x[0]} · ${x[1]} گرم <button onclick="uneat(${i})">حذف</button></div>`).join('')}
+<div class="c"><h3>MY FOOD</h3><small>مقدارها در ۱۰۰ گرم</small><div class="row"><input id="mn" placeholder="نام">${['کالری','پروتئین','کربو','چربی'].map((t,i)=>`<input type="number" id="m${i}" placeholder="${t}">`).join('')}<button onclick="myFood()">ساخت</button></div></div>`}
+function eat(){const n=$('fn').value,g=+$('fg').value;if(!(g>0))return;(S.food[today]??=[]).push([n,g,({...FD,...S.myf})[n],$('ml').value]);save();draw()}
+function uneat(i){S.food[today].splice(i,1);save();draw()}
+function myFood(){const n=clean($('mn').value);if(!n)return;S.myf[n]=[0,1,2,3].map(i=>Math.max(0,+$('m'+i).value||0));save();draw()}
+const MN=['صبحانه','ناهار','قبل باشگاه','بعد باشگاه','شام','میان‌وعده'];
+const ID=[['نان + تخم‌مرغ + شیر','نان + پنیر + گردو','جو دوسر + شیر + موز','عدسی + نان'],['برنج + عدس + ماست','برنج + مرغ','ماکارونی + سویا','استامبولی + ماست','لوبیاپلو + تخم‌مرغ'],['سیب‌زمینی + پنیر','نان + خرما + شیر','موز + ماست'],['سیب‌زمینی + تخم‌مرغ','نان + تن ماهی','شیر + موز + نان'],['خوراک لوبیا + نان','عدسی + ماست','املت + نان','خوراک سویا','آبگوشت'],['ماست + خرما','بادام‌زمینی','نان + پنیر','تخم‌مرغ آب‌پز']];
+const ideas=()=>MN.map((m,i)=>`<div class="c"><h3>${m}</h3>${ID[i].map(x=>`<div>• ${x}</div>`).join('')}</div>`).join('');
 
 let q='',part='بالاتنه',db;
 const open=new Promise(res=>{const r=indexedDB.open('gymv',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(db=r.result)});
@@ -128,13 +196,16 @@ function learn(){return btns(['بالاتنه','پایین‌تنه'],part,'setP
 const setPart=p=>{part=p;q='';draw()};
 const norm=s=>s.replace(/[\s‌]/g,'').toLowerCase();
 async function cards(){await open;const keys=Object.keys(E).filter(k=>q?norm(E[k][0]+E[k][1]).includes(norm(q)):(E[k][2]=='u')==(part=='بالاتنه'));
-$('ls').innerHTML=keys.map(k=>`<div class="c"><h3>${E[k][0]}</h3><small dir="ltr">${E[k][1]}</small><div>${E[k][4]}</div><div>${src(k)}</div><div id="v_${k}"></div><div class="row"><label class="b">افزودن ویدیو<input type="file" accept="video/*" hidden onchange="addV('${k}',this.files[0])"></label><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(E[k][1]+' proper form')}">جستجوی ویدیو</a></div></div>`).join('')||'حرکتی پیدا نشد.';
+$('ls').innerHTML=keys.map(k=>`<div class="c"><h3>${E[k][0]}</h3><small dir="ltr">${E[k][1]}</small><div>${E[k][4]}</div><div>${k[0]=="x"?"":src(k)}</div><div id="v_${k}"></div><div class="row"><label class="b">افزودن ویدیو<input type="file" accept="video/*" hidden onchange="addV('${k}',this.files[0])"></label><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(E[k][1]+' proper form')}">جستجوی ویدیو</a></div></div>`).join('')||'حرکتی پیدا نشد.';
 keys.forEach(k=>{const r=store('readonly').get(k);r.onsuccess=()=>{const el=$('v_'+k);if(el&&r.result)el.innerHTML=`<video controls playsinline src="${URL.createObjectURL(r.result)}"></video>`}})}
 async function addV(k,f){if(!f)return;await open;navigator.storage?.persist?.();const t=db.transaction('v','readwrite');t.objectStore('v').put(f,k);t.oncomplete=cards;t.onabort=()=>alert('جا نشد؛ ویدیوی کم‌حجم‌تر انتخاب کن')}
 
-function draw(){const y=scrollY;$('v').innerHTML={'تمرین':train,'پیشرفت':prog,'غذا':food,'آموزش':learn}[tab]();
-$('nv').innerHTML=['تمرین','پیشرفت','غذا','آموزش'].map(t=>`<button class="${t==tab?'on':''}" onclick="go('${t}')">${t}</button>`).join('');
-if(tab=='آموزش')cards();scrollTo(0,y)}
+const I={Ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11z',Today:'M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4',Plans:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6',Food:'M6 3v7a2 2 0 004 0V3M8 3v18M18 3c-3 2-4 6-3 10h3v8',Learn:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14',Progress:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7'};
+const drawer=o=>{$("nv").className=o?"open":"";$("ov").style.display=o?"block":"none"};
+function draw(){const y=scrollY;if(tab!='Today')$('hero').innerHTML='';
+$('v').innerHTML={Today:train,Plans:plans,Food:food,Ideas:ideas,Learn:learn,Progress:prog}[tab]();
+$('nv').innerHTML=Object.keys(I).map(t=>`<button class="${t==tab?'on':''}" onclick="go('${t}')"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg>${t}</button>`).join('');
+if(tab=='Learn')cards();scrollTo(0,y)}
 draw();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

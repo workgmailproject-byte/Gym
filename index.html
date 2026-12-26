@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1220"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1220"><link rel="manifest" href="manifest.json?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap">
 <title>MY GYM</title>
 <style>:root{--bg:#0e0f11;--c:#1a1c20;--f:#26292f;--t:#f2f3f5;--m:#8d939e;--g:#3b8cff;--ln:#2b2e35;--ok:#1d4a30}
@@ -18,7 +18,7 @@ button.on{background:var(--g);color:#fff;font-weight:700}
 button:disabled{opacity:.35}
 .row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
 .c .row input[type=number]{flex:1;width:0;min-width:64px;text-align:center}
-.row:has(>button.on){background:var(--ok);border-radius:10px;padding:4px 6px}
+.c .row:has(>input+input+button.on){background:var(--ok);border-radius:10px;padding:4px 6px}
 .full{width:100%}.big{width:100%;padding:13px;margin-top:8px}
 a{color:var(--g);text-decoration:none}
 video,.c svg{width:100%;border-radius:10px}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1220"><link rel="manifest" href="manifest.json?v=6">
+<meta name="theme-color" content="#0d1220"><link rel="manifest" href="manifest.json?v=7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap">
 <title>MY GYM</title>
 <style>:root{--bg:#0e0f11;--c:#1a1c20;--f:#26292f;--t:#f2f3f5;--m:#8d939e;--g:#3b8cff;--ln:#2b2e35;--ok:#1d4a30}
@@ -92,7 +92,7 @@ const plan=()=>S.plans[S.act],days=()=>WK.filter(d=>plan().days[d]?.length);
 function pick(){const t=WK[(new Date().getDay()+1)%7];day=days().includes(t)?t:days()[0];idx=0}
 pick();
 const btns=(a,cur,f)=>'<div class="row">'+a.map(x=>`<button class="${x==cur?'on':''}" onclick="${f}('${x}')">${x}</button>`).join('')+'</div>';
-const setDay=d=>{day=d;idx=0;draw()},go=t=>{tab=t;drawer(0);draw();scrollTo(0,0)};
+const setDay=d=>{day=d;idx=0;draw()},go=t=>{drawer(0);if(t!=tab){tab=t;mark()}draw();scrollTo(0,0)};
 const last=k=>Object.keys(S.log).filter(d=>d<today&&S.log[d][k]?.some(s=>s?.[2])).sort().pop();
 
 function train(){
@@ -105,10 +105,9 @@ const[k,n,r]=list[idx],d=last(k),p=d?S.log[d][k]:[],up=d&&p.length>=n&&p.slice(0
 let rows='';for(let i=0;i<n;i++){const s=L[k]?.[i]||[p[i]?.[0]??'',p[i]?.[1]??r,0];
 rows+=`<div class="row">ست ${i+1}<input type="number" placeholder="کیلو" value="${s[0]}" onchange="put('${k}',${i},0,this.value)"><input type="number" value="${s[1]}" onchange="put('${k}',${i},1,this.value)"><button class="${s[2]?'on':''}" onclick="tick('${k}',${i},${r})">✓</button></div>`}
 return btns(days(),day,'setDay')+`<div class="dots">${list.map((x,i)=>`<i class="${full(x)?'f':''} ${i==idx?'cur':''}" onclick="step(${i})"></i>`).join('')}</div>
-<small>حرکت ${idx+1} از ${list.length}${idx?'':' · اول ۵ تا ۱۰ دقیقه گرم کن'}</small>
 <div class="c"><h3>${E[k][0]} <small>${n}×${r}</small></h3><small>${d?'قبلی: '+p.filter(s=>s).map(s=>(s[0]||0)+'×'+s[1]).join(' ، '):'اولین ثبت'}</small>${up?'<div style="color:var(--g)">همه کامل بود؛ اگر فرم درست بود کمی وزنه اضافه کن.</div>':''}${rows}<button onclick="help('${k}')">آموزش حرکت</button></div>
 <div class="row"><button onclick="step(${idx-1})" ${idx?'':'disabled'}>قبلی</button><button class="on" style="flex:1;padding:12px" onclick="step(${idx+1})" ${idx<list.length-1?'':'disabled'}>حرکت بعدی</button></div>`}
-const step=i=>{idx=i;draw();scrollTo(0,0)},help=k=>{q=E[k][0];go('Learn')};
+const step=i=>{idx=i;mark();draw();scrollTo(0,0)},help=k=>{q=E[k][0];go('Learn')};
 
 const clean=s=>(s||'').replace(/[<>"'`&\\]/g,'').trim();
 function plans(){const P_=plan(),list=P_.days[ed]||[];
@@ -158,15 +157,41 @@ const FD={'برنج پخته':[130,2.7,28,.3],'نان لواش':[275,9,56,1.2],'
 S.food??={};S.myf??={};
 function food(){const all={...FD,...S.myf},L=S.food[today]||[],T=[0,1,2,3].map(i=>Math.round(L.reduce((s,x)=>s+x[2][i]*x[1]/100,0)));
 return`<div class="c"><h3>TODAY</h3><div>کالری: <b>${T[0]}</b> · پروتئین: <b>${T[1]}</b> گرم (هدف ۱۰۰ تا ۱۴۰)<br>کربوهیدرات: <b>${T[2]}</b> گرم · چربی: <b>${T[3]}</b> گرم</div><small>مقادیر تقریبی‌اند.</small></div>
-<div class="c"><h3>ADD MEAL</h3><select id="ml" class="full">${MN.map(m=>`<option>${m}</option>`).join('')}</select><div class="row"><select id="fn" class="full">${Object.keys(all).map(n=>`<option>${n}</option>`).join('')}</select><input id="fg" type="number" placeholder="گرم"><button class="on" onclick="eat()">ثبت</button></div></div>
+${textCard()}<div class="c"><h3>ADD MEAL</h3><select id="ml" class="full">${MN.map(m=>`<option>${m}</option>`).join('')}</select><div class="row"><select id="fn" class="full">${Object.keys(all).map(n=>`<option>${n}</option>`).join('')}</select><input id="fg" type="number" placeholder="گرم"><button class="on" onclick="eat()">ثبت</button></div></div>
 ${L.map((x,i)=>`<div class="c">${x[3]} · ${x[0]} · ${x[1]} گرم <button onclick="uneat(${i})">حذف</button></div>`).join('')}
-<div class="c"><h3>MY FOOD</h3><small>مقدارها در ۱۰۰ گرم</small><div class="row"><input id="mn" placeholder="نام">${['کالری','پروتئین','کربو','چربی'].map((t,i)=>`<input type="number" id="m${i}" placeholder="${t}">`).join('')}<button onclick="myFood()">ساخت</button></div></div>`}
+<div class="c"><h3>NEW FOOD</h3><small>مقدارها در ۱۰۰ گرم</small><div class="row"><input id="mn" placeholder="نام">${['کالری','پروتئین','کربو','چربی'].map((t,i)=>`<input type="number" id="m${i}" placeholder="${t}">`).join('')}<button onclick="myFood()">ساخت</button></div></div>`}
 function eat(){const n=$('fn').value,g=+$('fg').value;if(!(g>0))return;(S.food[today]??=[]).push([n,g,({...FD,...S.myf})[n],$('ml').value]);save();draw()}
 function uneat(i){S.food[today].splice(i,1);save();draw()}
 function myFood(){const n=clean($('mn').value);if(!n)return;S.myf[n]=[0,1,2,3].map(i=>Math.max(0,+$('m'+i).value||0));save();draw()}
 const MN=['صبحانه','ناهار','قبل باشگاه','بعد باشگاه','شام','میان‌وعده'];
-const ID=[['نان + تخم‌مرغ + شیر','نان + پنیر + گردو','جو دوسر + شیر + موز','عدسی + نان'],['برنج + عدس + ماست','برنج + مرغ','ماکارونی + سویا','استامبولی + ماست','لوبیاپلو + تخم‌مرغ'],['سیب‌زمینی + پنیر','نان + خرما + شیر','موز + ماست'],['سیب‌زمینی + تخم‌مرغ','نان + تن ماهی','شیر + موز + نان'],['خوراک لوبیا + نان','عدسی + ماست','املت + نان','خوراک سویا','آبگوشت'],['ماست + خرما','بادام‌زمینی','نان + پنیر','تخم‌مرغ آب‌پز']];
-const ideas=()=>MN.map((m,i)=>`<div class="c"><h3>${m}</h3>${ID[i].map(x=>`<div>• ${x}</div>`).join('')}</div>`).join('');
+const ID=[ // "name:grams"
+['نان لواش:90,تخم‌مرغ:100,شیر:250','نان سنگک:100,پنیر سفید:40,گردو:20','جو دوسر:60,شیر:250,موز:120','عدس پخته:200,نان لواش:60','تخم‌مرغ:150,نان سنگک:100','ماست:200,جو دوسر:40,خرما:30','نان لواش:90,پنیر سفید:50,شیر:250'],
+['برنج پخته:250,عدس پخته:150,ماست:150','برنج پخته:250,سینه مرغ پخته:120','ماکارونی پخته:250,سویا خشک:40,روغن:10','برنج پخته:250,لوبیا پخته:150,تخم‌مرغ:100','برنج پخته:200,گوشت چرخ‌کرده پخته:100,ماست:100','برنج پخته:250,تن ماهی:100','سیب‌زمینی پخته:300,سینه مرغ پخته:120'],
+['سیب‌زمینی پخته:250,پنیر سفید:40','نان لواش:60,خرما:40,شیر:200','موز:120,ماست:200','جو دوسر:40,موز:120','نان سنگک:80,پنیر سفید:30','خرما:50,شیر:250'],
+['سیب‌زمینی پخته:250,تخم‌مرغ:150','نان لواش:80,تن ماهی:100','شیر:300,موز:120,نان لواش:50','برنج پخته:200,سینه مرغ پخته:100','عدس پخته:200,تخم‌مرغ:100','ماست:250,جو دوسر:50,موز:100'],
+['لوبیا پخته:250,نان لواش:80','عدس پخته:250,ماست:150','تخم‌مرغ:150,نان سنگک:100,روغن:10','سویا خشک:50,نان لواش:80,روغن:10','نخود پخته:200,سیب‌زمینی پخته:200,گوشت چرخ‌کرده پخته:60','سینه مرغ پخته:120,سیب‌زمینی پخته:250','تن ماهی:100,برنج پخته:200'],
+['ماست:200,خرما:30','بادام‌زمینی:30','نان لواش:50,پنیر سفید:30','تخم‌مرغ:100','گردو:25,خرما:30','شیر:300','موز:120,بادام‌زمینی:20']];
+const full_={'تخم‌مرغ':'تخم‌مرغ (هر عدد ≈۵۰ گرم)'},val=n=>({...FD,...S.myf})[full_[n]||n];
+const parts=s=>s.split(',').map(x=>{const[n,g]=x.split(':');return[full_[n]||n,+g]});
+const sum=L=>[0,1,2,3].map(i=>Math.round(L.reduce((t,[n,g])=>t+val(n)[i]*g/100,0)));
+const line=T=>`<small>کالری ${T[0]} · پروتئین ${T[1]}g · کربو ${T[2]}g · چربی ${T[3]}g</small>`;
+function addLog(L,m){(S.food[today]??=[]).push(...L.map(([n,g])=>[n,g,val(n),m]));save()}
+function useIdea(i,j,b){addLog(parts(ID[i][j]),MN[i]);b.textContent='ثبت شد ✓';b.disabled=true}
+const ideas=()=>'<p class="m">مقادیر تقریبی؛ وزن‌ها برای غذای آماده (سویا خشک).</p>'+MN.map((m,i)=>`<h3>${m}</h3>`+ID[i].map((s,j)=>{const L=parts(s);return`<div class="c"><div>${L.map(([n,g])=>g+' گرم '+n.split(' (')[0]).join(' + ')}</div>${line(sum(L))}<div class="row"><button onclick="useIdea(${i},${j},this)">ثبت در امروز</button></div></div>`}).join('')).join('');
+
+// free-text logging: "100 گرم برنج با 100 گرم سینه مرغ"
+const AL={'سینه مرغ':'سینه مرغ پخته','مرغ':'سینه مرغ پخته','برنج':'برنج پخته','سنگک':'نان سنگک','لواش':'نان لواش','نان':'نان لواش','سیب زمینی':'سیب‌زمینی پخته','تخم مرغ':'تخم‌مرغ (هر عدد ≈۵۰ گرم)','پنیر':'پنیر سفید','شیر':'شیر','ماست':'ماست','گوشت':'گوشت چرخ‌کرده پخته','تن ماهی':'تن ماهی','عدس':'عدس پخته','لوبیا':'لوبیا پخته','نخود':'نخود پخته','سویا':'سویا خشک','جو دوسر':'جو دوسر','ماکارونی':'ماکارونی پخته','موز':'موز','خرما':'خرما','گردو':'گردو','بادام زمینی':'بادام‌زمینی','روغن':'روغن'};
+const UNIT={'تخم‌مرغ (هر عدد ≈۵۰ گرم)':50,'موز':120,'خرما':8};
+const norm2=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/‌/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک');
+let mt='',res=null;
+function parse(t){const ok=[],bad=[];for(const p of norm2(t).split(/\s+(?:با|و)\s+|[،,+\n]/).map(x=>x.trim()).filter(Boolean)){
+const names={...AL};for(const n in S.myf)names[norm2(n)]=n;
+const key=Object.keys(names).sort((a,b)=>b.length-a.length).find(k=>p.includes(k)),n=names[key],num=parseFloat((p.match(/\d+(\.\d+)?/)||[])[0]);
+const g=/کیلو/.test(p)?num*1000:/گرم/.test(p)?num:UNIT[n]?(num||1)*UNIT[n]:0;
+n&&g>0?ok.push([n,g]):bad.push(clean(p))}return{ok,bad}}
+function calc(){mt=clean($('mt').value);res=parse(mt);draw()}
+function logText(){addLog(res.ok,$('ml').value);res=null;mt='';draw()}
+const textCard=()=>`<div class="c"><h3>MY FOOD</h3><input id="mt" class="full" placeholder="۱۰۰ گرم برنج با ۱۰۰ گرم سینه مرغ" value="${mt}"><button class="on big" onclick="calc()">محاسبه</button>${res?res.ok.map(([n,g])=>`<div>${g} گرم ${n.split(' (')[0]}<br>${line(sum([[n,g]]))}</div>`).join('')+(res.ok.length?`<p><b>جمع</b><br>${line(sum(res.ok))}</p><button class="big" onclick="logText()">ثبت در وعده‌ی انتخاب‌شده</button>`:'')+(res.bad.length?`<p>نشناختم (نام و گرم را بنویس): ${res.bad.join('، ')}</p>`:''):''}</div>`;
 
 let q='',part='بالاتنه',db;
 const open=new Promise(res=>{const r=indexedDB.open('gymv',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(db=r.result)});
@@ -184,6 +209,9 @@ const drawer=o=>{$("nv").className=o?"open":"";$("ov").style.display=o?"block":"
 function paint(){document.documentElement.dataset.theme=S.theme||'dark';$('th').textContent=S.theme=='light'?'🌙':'☀️';document.querySelector('meta[name=theme-color]').content=S.theme=='light'?'#f3f4f7':'#0e0f11'}
 function theme(){S.theme=S.theme=='light'?'dark':'light';save();paint()}
 paint();
+function mark(){history.pushState({tab,idx,day},'')}
+history.replaceState({tab,idx,day},'');
+onpopstate=e=>{const s=e.state;if(!s)return;drawer(0);({tab,idx,day}=s);draw()};
 function draw(){const y=scrollY;
 $('v').innerHTML={Today:train,Plans:plans,Food:food,Idea:ideas,Learn:learn,Progress:prog}[tab]();
 $('nv').innerHTML=Object.keys(I).map(t=>`<button class="${t==tab?'on':''}" onclick="go('${t}')"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg>${t}</button>`).join('');

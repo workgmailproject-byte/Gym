@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0b0c"><link rel="manifest" href="manifest.json?v=9">
+<meta name="theme-color" content="#0b0b0c"><link rel="manifest" href="manifest.json?v=10">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Vazirmatn:wght@300;500&display=swap">
 <title>MY GYM</title>
 <style>:root{--bg:#0b0b0c;--c:#141416;--f:#1e1e21;--t:#f1ede4;--m:#8f8a80;--g:#c9a96a;--on:#14110b;--ln:#2a2824;--ok:#2a2517}
@@ -31,7 +31,8 @@ video,.c>svg{width:100%;border-radius:12px}
 .grid button{display:flex;flex-direction:column;align-items:flex-start;gap:18px;direction:ltr;background:var(--c);border-radius:18px;padding:18px;letter-spacing:2px;font-size:16px}
 .grid svg{width:28px;height:28px;fill:none;stroke:var(--g);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 #tm{display:none;position:fixed;bottom:12px;left:12px;right:12px;justify-content:space-between;align-items:center;padding:12px 18px;border-radius:18px;background:var(--g);color:var(--on);font-size:22px;z-index:5}
-#tm button{font-size:14px}</style></head><body>
+#tm button{font-size:14px}summary{cursor:pointer;font-weight:500;font-size:17px;color:var(--g)}
+</style></head><body>
 <header><button id="bk" onclick="history.back()">‹</button><h1>MY GYM</h1><button id="th" onclick="theme()"></button></header>
 <main id="v"></main>
 <div id="tm"><b id="tv"></b><span><button onclick="adj(-30)">−۳۰</button> <button onclick="adj(30)">+۳۰</button> <button onclick="stop()">رد کن</button></span></div>
@@ -177,7 +178,7 @@ const sum=L=>[0,1,2,3].map(i=>Math.round(L.reduce((t,[n,g])=>t+val(n)[i]*g/100,0
 const line=T=>`<small>کالری ${T[0]} · پروتئین ${T[1]}g · کربو ${T[2]}g · چربی ${T[3]}g</small>`;
 function addLog(L,m){(S.food[today]??=[]).push(...L.map(([n,g])=>[n,g,val(n),m]));save()}
 function useIdea(i,j,b){addLog(parts(ID[i][j]),MN[i]);b.textContent='ثبت شد ✓';b.disabled=true}
-const ideas=()=>'<p class="m">مقادیر تقریبی؛ وزن‌ها برای غذای آماده (سویا خشک).</p>'+MN.map((m,i)=>`<h3>${m}</h3>`+ID[i].map((s,j)=>{const L=parts(s);return`<div class="c"><div>${L.map(([n,g])=>g+' گرم '+n.split(' (')[0]).join(' + ')}</div>${line(sum(L))}<div class="row"><button onclick="useIdea(${i},${j},this)">ثبت در امروز</button></div></div>`}).join('')).join('');
+const ideas=()=>'<p class="m">مقادیر تقریبی؛ وزن‌ها برای غذای آماده (سویا خشک).</p>'+MN.map((m,i)=>acc('i'+i,m,ID[i].map((s,j)=>{const L=parts(s);return`<div class="c"><div>${L.map(([n,g])=>g+' گرم '+n.split(' (')[0]).join(' + ')}</div>${line(sum(L))}<div class="row"><button onclick="useIdea(${i},${j},this)">ثبت در امروز</button></div></div>`}).join(''))).join('');
 
 // free-text logging: "100 گرم برنج با 100 گرم سینه مرغ"
 const AL={'سینه مرغ':'سینه مرغ پخته','مرغ':'سینه مرغ پخته','برنج':'برنج پخته','سنگک':'نان سنگک','لواش':'نان لواش','نان':'نان لواش','سیب زمینی':'سیب‌زمینی پخته','تخم مرغ':'تخم‌مرغ (هر عدد ≈۵۰ گرم)','پنیر':'پنیر سفید','شیر':'شیر','ماست':'ماست','گوشت':'گوشت چرخ‌کرده پخته','تن ماهی':'تن ماهی','عدس':'عدس پخته','لوبیا':'لوبیا پخته','نخود':'نخود پخته','سویا':'سویا خشک','جو دوسر':'جو دوسر','ماکارونی':'ماکارونی پخته','موز':'موز','خرما':'خرما','گردو':'گردو','بادام زمینی':'بادام‌زمینی','روغن':'روغن'};
@@ -212,15 +213,16 @@ function home(){const[d,i]=nextDay(),w=new Date();w.setDate(w.getDate()-(w.getDa
 const n=Object.keys(S.log).filter(x=>x>=from&&Object.values(S.log[x]).some(a=>a.some(s=>s?.[2]))).length;
 const p=Math.round((S.food[today]||[]).reduce((t,x)=>t+x[2][1]*x[1]/100,0));
 return`<small>${new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'})}</small>
+<button class="big" style="margin:0 0 4px" onclick="go('Warmup')">گرم کردن و سرد کردن ‹</button>
 <div class="c hero">${d?`<small>${i?'امروز استراحت · تمرین بعدی':'تمرین امروز'}</small><h2>${d}</h2><small>${plan().days[d].length} حرکت · ${plan().name}</small><button class="on big" onclick="begin()">Start Workout</button>`:'برنامه‌ات خالی است. از Plans حرکت اضافه کن.'}</div>
-<div class="stats"><div class="c"><b>${n}</b><small>جلسه‌ی این هفته</small></div><div class="c"><b>${p}</b><small>گرم پروتئین امروز</small></div></div>
-<div class="grid">${['Plans','Idea','Food','Learn','Progress','Warmup','Settings'].map(t=>`<button onclick="go('${t}')"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg>${t}</button>`).join('')}</div>`}
+<div class="c" style="text-align:center;padding:10px">${n} <small>جلسه در این هفته</small></div>
+<div class="grid">${['Plans','Idea','Food','Learn','Progress','Settings'].map(t=>`<button onclick="go('${t}')"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg>${t}</button>`).join('')}</div>`}
 let lab='',ac,rq='',w0=0,wi,wk='w',wp='u',lock;
 S.rest??={};S.snd??=1;S.vib??=1;S.awake??=0;S.accent??='gold';S.pt??=120;S.kt??=0;S.wc??={w:[],c:[]};
 const restOf=k=>S.rest[k]||(E[k][3]?150:90);
 function alarm(){if(S.vib)navigator.vibrate?.([300,100,300]);if(S.snd&&ac){const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}}
 document.onpointerdown=()=>{try{ac??=new AudioContext();ac.resume()}catch(e){}};
-async function wake(){try{if(S.awake&&tab=='Today'){if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}else{lock?.release();lock=null}}catch(e){}}
+async function wake(){try{if(S.awake&&(tab=='Today'||tab=='Warmup')){if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}else{lock?.release();lock=null}}catch(e){}}
 document.onvisibilitychange=()=>{if(!document.hidden)wake()};
 // accent: [name, dark, light]
 const AC={gold:['طلایی','#c9a96a','#8c6d2f'],blue:['آبی','#5b9dff','#1f63d0'],lime:['سبز لیمویی','#b7e445','#4d7c0f'],orange:['نارنجی','#ff8a3d','#c2500a'],red:['قرمز','#ff5d63','#c1272d'],purple:['بنفش','#a98bff','#6941c6']};
@@ -231,25 +233,27 @@ function restList(){const mine=[...new Set(Object.values(plan().days).flat().map
 const keys=rq?Object.keys(E).filter(k=>nm(E[k][0]+E[k][1]).includes(nm(rq))):mine;
 $('rl').innerHTML=keys.map(k=>`<div class="row" style="justify-content:space-between"><span>${E[k][0]}</span><span dir="ltr"><button onclick="rset('${k}',-15)">−</button> ${mmss(restOf(k))} <button onclick="rset('${k}',15)">+</button></span></div>`).join('')||'پیدا نشد'}
 function rset(k,d){S.rest[k]=Math.min(600,Math.max(30,restOf(k)+d));save();restList()}
-function settings(){return`<div class="c"><h3>THEME</h3><div class="row">${Object.entries(AC).map(([k,a])=>`<button class="${S.accent==k?'on':''}" onclick="setv('accent','${k}')"><span style="color:${a[1]}">●</span> ${a[0]}</button>`).join('')}</div><div class="row"><button onclick="theme()">تیره / روشن</button></div></div>
-<div class="c"><h3>REST TIMER</h3><input class="full" placeholder="جستجوی حرکت" value="${rq}" oninput="rq=this.value;restList()"><div id="rl"></div><button class="big" onclick="S.rest={};save();restList()">بازگشت به پیش‌فرض</button></div>
-<div class="c"><h3>ALERTS</h3>${sw_('snd','صدای پایان تایمر')}${sw_('vib','لرزش')}${sw_('awake','روشن ماندن صفحه در تمرین')}</div>
-<div class="c"><h3>GOALS</h3><div class="row">پروتئین (گرم)<input type="number" value="${S.pt}" onchange="setv('pt',+this.value||120)"></div><div class="row">کالری<input type="number" placeholder="اختیاری" value="${S.kt||''}" onchange="setv('kt',+this.value||0)"></div></div>
-<div class="c"><h3>BACKUP</h3><div class="row"><button onclick="backup()">ذخیره فایل</button><label class="b">بازیابی<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div></div>`}
+function settings(){return`${acc('T','THEME',`<div class="row">${Object.entries(AC).map(([k,a])=>`<button class="${S.accent==k?'on':''}" onclick="setv('accent','${k}')"><span style="color:${a[1]}">●</span> ${a[0]}</button>`).join('')}</div><div class="row"><button onclick="theme()">تیره / روشن</button></div>`)}
+${acc('R','REST TIMER',`<input class="full" placeholder="جستجوی حرکت" value="${rq}" oninput="rq=this.value;restList()"><div id="rl"></div><button class="big" onclick="S.rest={};save();restList()">بازگشت به پیش‌فرض</button>`)}
+${acc('A','ALERTS',`${sw_('snd','صدای پایان تایمر')}${sw_('vib','لرزش')}${sw_('awake','روشن ماندن صفحه در تمرین')}`)}
+${acc('G','GOALS',`<div class="row">پروتئین (گرم)<input type="number" value="${S.pt}" onchange="setv('pt',+this.value||120)"></div><div class="row">کالری<input type="number" placeholder="اختیاری" value="${S.kt||''}" onchange="setv('kt',+this.value||0)"></div>`)}
+${acc('B','BACKUP',`<div class="row"><button onclick="backup()">ذخیره فایل</button><label class="b">بازیابی<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div>`)}`}
 // warm-up / cool-down: [name, how, source]
-const SRC=[['OrthopedicOne','https://www.orthopedicone.com/wp-content/uploads/2021/04/Dynamic-Warm-Up-and-Static-Cool-Down-Instructions.pdf'],['PTSMC','https://ptsmc.com/be-dynamic/'],['Fitness CF','https://fitnesscfgyms.com/clermontflsouth/blog/fitness-tips/stretching-101-what-to-do-before-and-after-your-workout/']];
-const WC={w:{u:[['چرخش دست','دست‌ها به دو طرف؛ دایره‌های کوچک و کم‌کم بزرگ‌تر.',1],['تاب دادن دست','دست‌ها را جلو و عقب، از جلوی بدن، تاب بده.',1],['چرخش تنه','پاها به عرض شانه؛ بالاتنه را به چپ و راست بچرخان.',1]],
-l:[['تاب پا','صاف بایست و یک پا را با شکم سفت جلو و عقب تاب بده.',1],['زانو بلند','صاف بایست و زانو را به سمت سینه بالا بیاور.',0],['پاشنه به باسن','زانو را خم کن و پاشنه را به سمت باسن ببر؛ بالاتنه صاف.',0]]},
-c:{u:[['کشش سینه','کشش سینه کنار چارچوب در یا دیوار، ۳۰ ثانیه.',2]],
-l:[['کشش ساق (زانو صاف)','دست‌ها به دیوار، یک پا عقب و زانوی جلو خم.',0],['کشش ساق (زانو خم)','همان حالت، با کمی خم کردن زانوی عقب.',0],['کشش جلو ران','ایستاده، هر پا ۳۰ ثانیه.',2],['کشش پشت ران','نشسته، ۳۰ تا ۶۰ ثانیه.',2]]}};
-const el=()=>w0?Math.round((Date.now()-w0)/1000):0;
-function watch(){if(!w0){w0=Date.now();wi=setInterval(()=>{const e=$('sw');if(e)e.textContent=mmss(el())},500)}else{const s=el();clearInterval(wi);w0=0;if(s>4){S.wc[wk].push([today,s]);save()}}draw()}
+const SRC=[['OrthopedicOne','https://www.orthopedicone.com/wp-content/uploads/2021/04/Dynamic-Warm-Up-and-Static-Cool-Down-Instructions.pdf'],['PTSMC','https://ptsmc.com/be-dynamic/'],['Fitness CF','https://fitnesscfgyms.com/clermontflsouth/blog/fitness-tips/stretching-101-what-to-do-before-and-after-your-workout/'],['Peloton','https://onepeloton.com/blog/upper-body-stretches']];
+const WC={w:{u:[['چرخش دست','دست‌ها به دو طرف؛ دایره‌های کوچک و کم‌کم بزرگ‌تر.',1],['تاب دادن دست','دست‌ها را جلو و عقب، از جلوی بدن، تاب بده.',1],['درجا زدن یا پروانه','۳۰ ثانیه برای بالا بردن ضربان.',2],['چرخش تنه','پاها به عرض شانه؛ بالاتنه را به چپ و راست بچرخان.',1]],
+l:[['درجا زدن یا پروانه','۳۰ ثانیه برای بالا بردن ضربان.',2],['لانگز راه‌رفتنی','۱۰ قدم برای هر پا، تنه صاف.',2],['لانگز با چرخش','قدم به جلو و چرخش تنه به سمت پای جلو.',1],['لگد به جلو','پای صاف را به سمت دست مخالف بالا ببر.',0],['حرکت پهلو (ساید شافل)','زانو کمی خم، به پهلو قدم بردار و برگرد.',0],['تاب پا','صاف بایست و یک پا را با شکم سفت جلو و عقب تاب بده.',1],['زانو بلند','صاف بایست و زانو را به سمت سینه بالا بیاور.',0],['پاشنه به باسن','زانو را خم کن و پاشنه را به سمت باسن ببر؛ بالاتنه صاف.',0]]},
+c:{u:[['کشش شانه از جلوی بدن','دست را بالای آرنج بگیر و به سمت سینه بکش، ۳۰ ثانیه.',3],['کشش پشت بازو بالای سر','دست پشت سر، با دست دیگر آرنج را آرام فشار بده، ۳۰ ثانیه.',3],['حالت کودک','زانو بزن، روی پاشنه بنشین و دست‌ها را جلو بکش، ۳۰ ثانیه.',3],['کشش سینه','کشش سینه کنار چارچوب در یا دیوار، ۳۰ ثانیه.',2]],
+l:[['کشش ساق (زانو صاف)','دست‌ها به دیوار، یک پا عقب و زانوی جلو خم.',0],['کشش ساق (زانو خم)','همان حالت، با کمی خم کردن زانوی عقب.',0],['کشش جلو ران','ایستاده، هر پا ۳۰ ثانیه.',2],['کشش پشت ران','نشسته، ۳۰ تا ۶۰ ثانیه.',2],['کشش باسن (شکل ۴)','نشسته یا خوابیده، مچ یک پا روی زانوی دیگر، هر طرف ۳۰ ثانیه.',2]]}};
+const el=()=>w0?Math.round((Date.now()-w0)/1000):0,dur=()=>(S['wm'+wk]||(wk=='w'?10:5))*60,left=()=>Math.max(0,dur()-el());
+function watch(){if(!w0){w0=Date.now();wi=setInterval(()=>{const e=$('sw');if(e)e.textContent=mmss(left());if(!left()){alarm();watch()}},500)}else{const s=Math.min(el(),dur());clearInterval(wi);w0=0;if(s>4){S.wc[wk].push([today,s]);save()}}draw()}
+function setMin(v){S['wm'+wk]=Math.min(60,Math.max(1,Math.round(+v)||1));save();draw()}
 const setW=(k,p)=>{if(!w0)wk=k;wp=p;draw()};
 function warm(){const L=S.wc[wk];return`<div class="row"><button class="${wk=='w'?'on':''}" onclick="setW('w',wp)">گرم کردن</button><button class="${wk=='c'?'on':''}" onclick="setW('c',wp)">سرد کردن</button></div><div class="row"><button class="${wp=='u'?'on':''}" onclick="setW(wk,'u')">بالاتنه</button><button class="${wp=='l'?'on':''}" onclick="setW(wk,'l')">پایین‌تنه</button></div>
-<div class="c hero" style="text-align:center"><h2 id="sw" dir="ltr">${mmss(el())}</h2><button class="on big" onclick="watch()">${w0?'پایان و ثبت':'شروع'}</button><small>${L.length?'رکورد: '+mmss(Math.max(...L.map(x=>x[1])))+' · دفعات: '+L.length:'هنوز ثبتی نیست'}</small></div>
+<div class="c hero" style="text-align:center"><h2 id="sw" dir="ltr">${mmss(left())}</h2>${w0?'':`<div class="row" style="justify-content:center">دقیقه<input type="number" style="width:90px" value="${dur()/60}" onchange="setMin(this.value)"></div>`}<button class="on big" onclick="watch()">${w0?'پایان و ثبت':'شروع'}</button><small>${L.length?'رکورد: '+mmss(Math.max(...L.map(x=>x[1])))+' · دفعات: '+L.length:'هنوز ثبتی نیست'}</small></div>
 <small>${wk=='w'?'۵ تا ۱۰ دقیقه، هر حرکت ۱۰ تا ۲۰ تکرار':'هر کشش حدود ۳۰ ثانیه، بدون فشار دردناک'}</small>
-${WC[wk][wp].map(([n,t,s])=>`<div class="c"><h3>${n}</h3>${t}<div class="row" style="justify-content:space-between"><a href="${SRC[s][1]}">منبع: ${SRC[s][0]}</a><button onclick="start(30,'تایمر')">۳۰ ثانیه</button></div></div>`).join('')}
+${acc('wm','حرکات پیشنهادی',WC[wk][wp].map(([n,t,s])=>`<div class="c"><h3>${n}</h3>${t}<div class="row" style="justify-content:space-between"><a href="${SRC[s][1]}">منبع: ${SRC[s][0]}</a><button onclick="start(30,'تایمر')">۳۰ ثانیه</button></div></div>`).join(''))}
 ${L.slice(-5).reverse().map(([d,s])=>`<div class="row" style="justify-content:space-between"><small>${new Date(d).toLocaleDateString('fa-IR')}</small><small>${mmss(s)}</small></div>`).join('')}`}
+const O={},acc=(id,t,body)=>`<details class="c" ${O[id]?'open':''} ontoggle="O['${id}']=this.open"><summary>${t}</summary>${body}</details>`;
 function paint(){document.documentElement.dataset.theme=S.theme||'dark';const a=AC[S.accent]||AC.gold,st=document.documentElement.style;st.setProperty('--g',a[S.theme=='light'?2:1]);st.setProperty('--on',S.theme=='light'?'#fff':'#14110b');st.setProperty('--ok',`color-mix(in srgb,${a[1]} 18%,transparent)`);$('th').textContent=S.theme=='light'?'☾':'☼';document.querySelector('meta[name=theme-color]').content=S.theme=='light'?'#f7f5f0':'#0b0b0c'}
 function theme(){S.theme=S.theme=='light'?'dark':'light';save();paint()}
 paint();
